@@ -1,0 +1,36 @@
+MIT License
+
+Copyright (c) 2024 Python Package Contributors
+Based on original MATLAB code by PA Kocheril, H Wang, D Lee, N Naji, and L Wei
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Original MATLAB Code License Information:
+[Include original MATLAB license if applicable]
+
+When using this software, please cite the original research papers:
+
+1. PA Kocheril, H Wang, D Lee, N Naji, and L Wei. "Title of Paper 1"
+   Journal of Physical Chemistry Letters, 2024, 15(19), 5306-5314.
+
+2. PA Kocheril, J Du, H Wang, RE Leighton, D Lee, Z Yang, N Naji, A Colazo, 
+   and L Wei. "Title of Paper 2"
+   Chemical Science, 2025, 16, 14905-14918.

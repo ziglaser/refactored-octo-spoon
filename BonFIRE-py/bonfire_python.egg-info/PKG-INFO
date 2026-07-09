@@ -1,0 +1,437 @@
+Metadata-Version: 2.4
+Name: bonfire-python
+Version: 1.0.1
+Summary: Python package for processing BonFIRE spectroscopic data
+Author: Converted from MATLAB code by PA Kocheril et al.
+License: MIT License
+        
+        Copyright (c) 2024 Python Package Contributors
+        Based on original MATLAB code by PA Kocheril, H Wang, D Lee, N Naji, and L Wei
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the "Software"), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.
+        
+        ---
+        
+        Original MATLAB Code License Information:
+        [Include original MATLAB license if applicable]
+        
+        When using this software, please cite the original research papers:
+        
+        1. PA Kocheril, H Wang, D Lee, N Naji, and L Wei. "Title of Paper 1"
+           Journal of Physical Chemistry Letters, 2024, 15(19), 5306-5314.
+        
+        2. PA Kocheril, J Du, H Wang, RE Leighton, D Lee, Z Yang, N Naji, A Colazo, 
+           and L Wei. "Title of Paper 2"
+           Chemical Science, 2025, 16, 14905-14918.
+        
+Classifier: Programming Language :: Python :: 3
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Operating System :: OS Independent
+Classifier: Intended Audience :: Science/Research
+Classifier: Topic :: Scientific/Engineering :: Chemistry
+Classifier: Topic :: Scientific/Engineering :: Physics
+Requires-Python: >=3.8
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Requires-Dist: numpy>=1.19.0
+Requires-Dist: scipy>=1.5.0
+Requires-Dist: matplotlib>=3.3.0
+Requires-Dist: Pillow>=8.0.0
+Provides-Extra: dev
+Requires-Dist: pytest>=6.0; extra == "dev"
+Provides-Extra: yaml
+Requires-Dist: pyyaml>=5.0; extra == "yaml"
+Dynamic: license-file
+
+# BonFIRE Python Processing Package
+
+A Python package for processing BonFIRE (Bond-selective Fluorescence Imaging and Resonance Energy transfer) spectroscopic data.
+
+**Converted from MATLAB code originally written by:** PA Kocheril, H Wang, D Lee, N Naji, and L Wei
+
+## Features
+
+- **Data Loading**: Support for multiple file formats (.txt, .tif, .raw)
+- **Baseline Correction**: Multiple baseline fitting models (linear, exponential, combined)
+- **Lifetime Fitting**: Flexible decay model selection (monoexponential, biexponential, stretched exponential)
+- **Peak Fitting**: Gaussian, Lorentzian, and Voigt profile fitting for spectral peaks
+- **Batch Processing**: Process multiple files with consistent settings
+- **Visualization**: Built-in plotting utilities for data inspection and results
+- **Data Export**: Save results as JSON, text, or TIFF files
+
+## Installation
+
+### From Source
+
+```bash
+git clone https://github.com/yourusername/bonfire-python.git
+cd bonfire-python
+pip install -e .
+```
+
+### From PyPI (when available)
+
+```bash
+pip install bonfire-python
+```
+
+### Requirements
+
+- Python ≥ 3.8
+- NumPy
+- SciPy
+- Matplotlib
+- Pillow (for TIFF support)
+
+Optional:
+- PyYAML (for YAML metadata files)
+
+## Quick Start
+
+### Basic Usage
+
+```python
+import bonfire
+import numpy as np
+
+# Create a processor with default settings
+processor = bonfire.BonFIREProcessor()
+
+# Process a single file
+result = processor.process_file('data/sample.txt')
+
+# Access results
+T = result['T']
+signal = result['signal']
+fit_params = result['fit_params_ch2']
+
+print(f"Fitted lifetime: {fit_params['lifetime']:.2f} ps")
+```
+
+### Batch Processing
+
+```python
+# Process all files in a directory
+results = processor.process_batch('data/', pattern='*.txt')
+
+# Get summary statistics
+summary = processor.get_summary()
+print(f"Successfully processed: {summary['successfully_processed']} files")
+print(f"Average lifetime: {summary['lifetime_mean']:.2f} ± {summary['lifetime_std']:.2f} ps")
+```
+
+### Baseline Correction
+
+```python
+from bonfire.core import BaselineCorrector
+
+# Create corrector with linear baseline model
+corrector = BaselineCorrector(fit_type=1)
+
+# Fit baseline
+baseline, corrected_signal = corrector.fit_baseline(T, signal)
+
+# Visualize
+from bonfire.visualization import plot_baseline_correction
+plot_baseline_correction(T, signal, baseline, corrected_signal)
+```
+
+### Lifetime Fitting
+
+```python
+from bonfire.core import LifetimeFitter
+
+# Create fitter for monoexponential decay
+fitter = LifetimeFitter(fit_type=1)
+
+# Fit data
+fit_params = fitter.fit(T, signal)
+
+# Get fitted curve
+fitted_curve = fitter.model(T, **fit_params)
+
+# Visualize
+from bonfire.visualization import plot_lifetime_fit
+plot_lifetime_fit(T, signal, fitted_curve, fit_params=fit_params)
+```
+
+### Peak Fitting
+
+```python
+from bonfire.fitting import peak_fitting
+
+# Fit spectral peaks
+result = peak_fitting(wavenumbers, intensity, 
+                     peak_type='voigt',
+                     num_peaks=2)
+
+print(f"R² = {result['r_squared']:.4f}")
+for i, peak in enumerate(result['peak_info']):
+    print(f"Peak {i+1}: center = {peak['center']:.2f}, FWHM = {peak['fwhm']:.4f}")
+
+# Visualize
+from bonfire.visualization import plot_peak_fit
+plot_peak_fit(wavenumbers, intensity, result)
+```
+
+## Configuration
+
+### Main Processor Configuration
+
+```python
+config = {
+    'lt_fit_type': 1,           # 1=monoexp, 2=biexp, 3=stretchexp, 4=strbiexp
+    'base_fit_type': 1,         # 1=linear, 2=exp, 3=combined
+    'fit_channels': [2],        # Channels to fit
+    'power_norm_type': 1,       # Power normalization method
+    'pulse_width': None,        # Laser pulse width (ps), None to fit
+    'float_base': 0.1,          # ±10% baseline coefficient floating
+    'cut_low': 0.03,            # 3rd percentile baseline fit cutoff
+    'cut_high': 0.8,            # 80th percentile baseline fit cutoff
+    'verbose': 2,               # Verbosity level
+}
+
+processor = bonfire.BonFIREProcessor(config)
+```
+
+## Module Organization
+
+### Core Modules
+
+- **`bonfire.core.processor`**: Main `BonFIREProcessor` class for batch and single-file processing
+- **`bonfire.core.lifetime_fitter`**: `LifetimeFitter` for fluorescence decay analysis
+- **`bonfire.core.baseline_corrector`**: `BaselineCorrector` for background removal
+
+### I/O Modules
+
+- **`bonfire.io.loaders`**: Functions to load data from various formats
+- **`bonfire.io.savers`**: Functions to save results in different formats
+
+### Analysis Modules
+
+- **`bonfire.fitting.line_shapes`**: Peak fitting with Gaussian, Lorentzian, Voigt profiles
+- **`bonfire.utils.helpers`**: Utility functions (array operations, statistics, etc.)
+
+### Visualization Modules
+
+- **`bonfire.visualization.plots`**: Plotting functions for data inspection and results
+
+## Supported File Formats
+
+### Input Formats
+- **.txt**: Text files with columns of data
+- **.tif/.tiff**: TIFF image stacks (multi-frame supported)
+- **.raw**: Binary raw data files
+
+### Output Formats
+- **.json**: Results as JSON (with optional embedded data)
+- **.txt**: Results as formatted text
+- **.tif**: Images as TIFF format
+
+## Metadata Handling
+
+The package automatically parses metadata from:
+1. Companion JSON/YAML files (e.g., `sample.json` alongside `sample.txt`)
+2. Filename patterns (probe wavelength, IR wavenumber, power, etc.)
+3. TIFF file tags
+
+Example filename parsing:
+```
+800nm_1600cm-1_50mW_sample.txt
+→ probe_wavelength: 800 nm
+→ ir_wavenumber: 1600 cm⁻¹
+→ power: 50 mW
+```
+
+## Examples
+
+### Complete Analysis Pipeline
+
+```python
+import bonfire
+from bonfire.visualization import plot_lifetime_fit, plot_baseline_correction
+import matplotlib.pyplot as plt
+
+# Configure processor
+config = {
+    'lt_fit_type': 1,
+    'base_fit_type': 1,
+    'fit_channels': [2],
+    'verbose': 2,
+}
+
+processor = bonfire.BonFIREProcessor(config)
+
+# Process file
+result = processor.process_file('data/sample.txt')
+
+# Extract results
+T = result['T']
+signal = result['signal'][0]
+baseline = result['baseline_ch2']
+corrected = result['signal_corrected_ch2']
+fit_params = result['fit_params_ch2']
+fit_signal = result['fit_signal_ch2']
+
+# Create visualization
+fig, axes = plt.subplots(2, 2, figsize=(12, 10))
+
+# Plot 1: Baseline correction
+axes[0, 0].plot(T, signal, 'o-', label='Raw', alpha=0.7)
+axes[0, 0].plot(T, baseline, 'r-', label='Baseline')
+axes[0, 0].set_ylabel('Intensity')
+axes[0, 0].set_title('Baseline Correction')
+axes[0, 0].legend()
+axes[0, 0].grid(True, alpha=0.3)
+
+# Plot 2: Corrected signal
+axes[0, 1].plot(T, corrected, 'g-')
+axes[0, 1].set_ylabel('Intensity')
+axes[0, 1].set_title('Baseline-Corrected Signal')
+axes[0, 1].grid(True, alpha=0.3)
+
+# Plot 3: Lifetime fitting (log scale)
+axes[1, 0].semilogy(T, corrected, 'o', label='Data', alpha=0.7)
+axes[1, 0].semilogy(T, fit_signal, 'r-', label='Fit', linewidth=2)
+axes[1, 0].set_xlabel('Time Delay (ps)')
+axes[1, 0].set_ylabel('Intensity')
+axes[1, 0].set_title(f'Lifetime Fit (τ = {fit_params["lifetime"]:.2f} ps)')
+axes[1, 0].legend()
+axes[1, 0].grid(True, alpha=0.3, which='both')
+
+# Plot 4: Residuals
+residuals = corrected - fit_signal
+axes[1, 1].plot(T, residuals, 'o-', alpha=0.7)
+axes[1, 1].axhline(0, color='r', linestyle='--', alpha=0.5)
+axes[1, 1].set_xlabel('Time Delay (ps)')
+axes[1, 1].set_ylabel('Residuals')
+axes[1, 1].set_title('Fit Residuals')
+axes[1, 1].grid(True, alpha=0.3)
+
+plt.tight_layout()
+plt.savefig('analysis_results.png', dpi=150)
+plt.show()
+```
+
+## API Reference
+
+### BonFIREProcessor
+
+```python
+processor = BonFIREProcessor(config)
+
+# Process single file
+result = processor.process_file(filepath)
+
+# Process batch
+results = processor.process_batch(directory, pattern='*.txt')
+
+# Get summary
+summary = processor.get_summary()
+```
+
+**Returns**:
+- Single file: dict with keys `T`, `signal`, `baseline_ch*`, `fit_params_ch*`, `fit_signal_ch*`, `residuals_ch*`
+- Batch: dict with `files` (list of results), `errors`, `num_files`
+
+### LifetimeFitter
+
+```python
+fitter = LifetimeFitter(fit_type=1, pulse_width=None)
+
+# Fit decay curve
+params = fitter.fit(T, signal)
+
+# Evaluate model
+fitted = fitter.model(T, **params)
+```
+
+**Fit types**:
+- 0: No fitting
+- 1: Monoexponential
+- 2: Biexponential
+- 3: Stretched exponential
+- 4: Stretched biexponential
+
+### BaselineCorrector
+
+```python
+corrector = BaselineCorrector(fit_type=1, float_fraction=0.1)
+
+# Fit and correct baseline
+baseline, corrected = corrector.fit_baseline(x, signal)
+```
+
+**Baseline types**:
+- 0: No correction
+- 1: Linear
+- 2: Exponential
+- 3: Linear + exponential
+
+### peak_fitting
+
+```python
+result = peak_fitting(x, y, peak_type='gaussian', num_peaks=1)
+```
+
+**Peak types**: 'gaussian', 'lorentzian', 'voigt'
+
+## Contributing
+
+Contributions are welcome! Please:
+1. Fork the repository
+2. Create a feature branch
+3. Submit a pull request
+
+## Citation
+
+If you use this package in your research, please cite the original MATLAB code:
+
+1. PA Kocheril, H Wang, D Lee, N Naji, and L Wei. *J Phys Chem Lett* **2024**, *15* (19), 5306-5314.
+2. PA Kocheril, J Du, H Wang, RE Leighton, D Lee, Z Yang, N Naji, A Colazo, and L Wei. *Chem Sci* **2025**, *16*, 14905-14918.
+
+## License
+
+MIT License - See LICENSE file for details
+
+## Documentation
+
+For full documentation, visit: [Add your documentation URL]
+
+## Support
+
+For issues, questions, or suggestions:
+- Open an issue on GitHub
+- Contact: [contact information]
+
+## Changelog
+
+### Version 1.0.0 (Initial Release)
+- Converted core MATLAB functions to Python
+- Implemented data loading for .txt, .tif, .raw formats
+- Added baseline correction and lifetime fitting
+- Added peak fitting (Gaussian, Lorentzian, Voigt)
+- Added visualization utilities
+- Added batch processing support
+
+---
+
+**This is a Python port of the original MATLAB BonFIRE Processing Code.**
+Original work: PA Kocheril, H Wang, D Lee, N Naji, L Wei
+Python conversion: 2024
